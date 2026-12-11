@@ -18,11 +18,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.top{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px}
 .brand{font-family:var(--f-disp);font-size:20px;letter-spacing:.02em;line-height:1.1}
 .brand small{display:block;font-family:var(--f-body);font-weight:700;font-size:11px;color:var(--gold);letter-spacing:.18em;margin-bottom:3px}
-.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.nav button{min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-size:13px;font-weight:700}
+.nav{grid-column:1/-1;display:flex;gap:6px}
+.nav:empty{display:none}
+.nav button{flex:1;min-height:40px;padding:0 10px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
 .conn{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 .conn.ok{color:var(--ok)}
 #app{max-width:520px;margin:0 auto;padding:8px 16px calc(130px + env(safe-area-inset-bottom))}
@@ -133,6 +134,36 @@ details.pick summary{min-height:44px;display:flex;align-items:center;color:var(-
 .hist{font-size:14px;line-height:1.6;padding:10px 0;border-top:1px solid var(--line)}
 .hist small{display:block;color:var(--mute);font-size:12px}
 textarea.out{width:100%;min-height:140px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#120d1c;color:var(--ink);font:inherit;font-size:13px;padding:10px}
+input[type=text]{width:100%}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:900;font-size:15px;color:#1b1428;flex:none;line-height:1}
+.av.q{background:var(--panel2);color:var(--mute)}
+.chip{gap:8px;padding:0 4px 0 6px}
+.chip.in,.chip.out{padding:0 14px 0 6px}
+.choice{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left}
+.choice span{flex:1;min-width:0}
+.tn{display:flex;align-items:center;gap:8px}
+.who b{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nm{gap:10px}
+.srow .who b{font-size:17px}
+.ttl{display:inline-flex;align-items:center;gap:10px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#241a00;font-size:13px;font-weight:900}
+details.cd{border-top:1px solid var(--line)}
+details.cd:first-of-type{border-top:0}
+details.cd summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:52px;font-weight:900;font-size:14px;cursor:pointer}
+details.cd summary::-webkit-details-marker{display:none}
+details.cd summary b{color:var(--gold)}
+details.cd summary .cn{margin-left:auto;margin-right:10px;font-size:12px;color:var(--mute);font-weight:700}
+details.cd summary::after{content:"+";font-size:20px;color:var(--mute);width:20px;text-align:center}
+details.cd[open] summary::after{content:"−"}
+.cdbtn{display:flex;gap:4px;justify-content:flex-end;margin-bottom:2px}
+.cdbtn button{border:0;background:none;color:var(--mute);font-size:12px;min-height:32px;padding:0 8px}
+.topic{position:relative;overflow:hidden}
+.topic::before{content:"格付";position:absolute;right:-4px;bottom:-26px;font-family:var(--f-disp);font-size:104px;line-height:1;color:rgba(255,255,255,.045);pointer-events:none}
+.topic .lab,.topic .tx{position:relative}
+.rrow.m1 .rank{color:#ffd76a;text-shadow:0 0 14px rgba(255,215,106,.5)}
+.rrow.m2 .rank{color:#d9dde8}
+.rrow.m3 .rank{color:#d99a66}
+.win .av{width:76px;height:76px;font-size:34px;margin:0 auto 8px;border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#1b1428;padding:10px 18px;border-radius:999px;font-weight:900;font-size:14px;z-index:60;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -2474,6 +2505,19 @@ function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 function stopAll(){clearTimers();if(spinT){clearInterval(spinT);spinT=null}spinning=false;RV=null;const o=$('#ov');if(o)o.remove()}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%360;return h}
+function av(n,sz){return `<i class="av" style="background:hsl(${hue(n)} 70% 72%)${sz?`;width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.46)}px`:''}">${esc(Array.from(String(n))[0]||'')}</i>`}
+function confetti(){try{confettiRun()}catch(e){}}
+function confettiRun(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+  const W=cv.width=innerWidth,H=cv.height=innerHeight;document.body.appendChild(cv);const g=cv.getContext('2d');
+  const cols=['#ff4d3d','#f4c34f','#f7efe2','#7fd6a4','#8fb4ff'];
+  const ps=Array.from({length:120},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(t){g.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
+    if(t-t0<3400)requestAnimationFrame(f);else cv.remove()})(t0);
+}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /* ---------- relay (ntfy.sh pub/sub) ---------- */
@@ -2514,8 +2558,8 @@ function rankRows(pairs){
   rows.forEach(r=>{r.rank=1+rows.filter(o=>o.c>r.c).length;r.w=max?Math.round(r.c/max*100):0});
   return rows}
 function rowHTML(r,on){
-  return `<span class="rank">${on?r.rank:'?'}<small>位</small></span><span class="who"><b>${on?esc(r.n):'???'}${on&&r.rank===1?'<em class="tag">飲む!</em>':''}</b><i class="bar2"><u data-w="${on?r.w:0}"></u></i></span><span class="pts">${on?r.c:''}<small>票</small></span>`}
-function listHTML(rows){return rows.map((r,i)=>`<div class="rrow ${r.rank===1?'top':''}" data-i="${i}">${rowHTML(r,false)}</div>`).join('')}
+  return `<span class="rank">${on?r.rank:'?'}<small>位</small></span><span class="who"><b>${on?av(r.n,30)+'<span>'+esc(r.n)+'</span>':'<i class="av q" style="width:30px;height:30px">?</i><span>???</span>'}${on&&r.rank===1?'<em class="tag">飲む!</em>':''}</b><i class="bar2"><u data-w="${on?r.w:0}"></u></i></span><span class="pts">${on?r.c:''}<small>票</small></span>`}
+function listHTML(rows){return rows.map((r,i)=>`<div class="rrow ${r.rank===1?'top':''} ${r.c>0&&r.rank<=3?'m'+r.rank:''}" data-i="${i}">${rowHTML(r,false)}</div>`).join('')}
 function showRow(rows,i){
   const el=document.querySelector(`.rrow[data-i="${i}"]`);if(!el||el.classList.contains('on'))return;
   el.innerHTML=rowHTML(rows[i],true);el.classList.add('on');
@@ -2547,6 +2591,7 @@ function fresh(){return{names:['佐藤','鈴木','高橋','田中','伊藤','渡
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.names&&r.topics){S=Object.assign(fresh(),r)}}catch(e){}
 S.screen='setup';S.cur=null;S.confirmReset=false;S.confirmRoom=false;
+S.openCats={};
 let votes={},hostConn=false,pubT=null,lastSig='';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({names:S.names,sample:S.sample,penalty:S.penalty,topics:S.topics,rounds:S.rounds,online:S.online}))}catch(e){}}
 function pool(){return S.topics.filter(t=>t.on&&!t.used)}
@@ -2603,17 +2648,19 @@ function render(){
 function rSetup(){
   const n=S.names.length,on=S.topics.filter(t=>t.on).length;
   const ok=n>=3&&on>0;
-  let h=`<section class="card"><h2>参加者<span class="cnt">${n}人</span></h2>
+  let h=`<section class="card"><h2><span class="ttl"><span class="step">1</span>参加者</span><span class="cnt">${n}人</span></h2>
   <div class="row"><input type="text" id="nameIn" placeholder="名前を入力" maxlength="12" autocomplete="off"><button class="btn sm" data-act="addName">追加</button></div>
-  <div class="chips">${S.names.map((x,i)=>`<span class="chip">${esc(x)}<button data-act="delName" data-i="${i}" aria-label="${esc(x)}を削除">×</button></span>`).join('')}</div>
+  <div class="chips">${S.names.map((x,i)=>`<span class="chip">${av(x,28)}${esc(x)}<button data-act="delName" data-i="${i}" aria-label="${esc(x)}を削除">×</button></span>`).join('')}</div>
   ${S.sample?'<p class="hint">最初に入っている名前は例です。同期の名前に入れ替えてください。同じ名前の人がいる場合は「田中A」のように区別してください。</p>':''}</section>
-  <section class="card"><h2>罰ゲーム</h2><input type="text" id="penIn" value="${esc(S.penalty)}" maxlength="40" aria-label="罰ゲーム">
+  <section class="card"><h2><span class="ttl"><span class="step">2</span>罰ゲーム</span></h2><input type="text" id="penIn" value="${esc(S.penalty)}" maxlength="40" aria-label="罰ゲーム">
   <p class="hint">1位になった人が受ける内容です。飲めない人もいるので、ソフトドリンクで代えられる書き方がおすすめです。</p></section>
-  <section class="card"><h2>お題<span class="cnt" id="onCnt">${on}問を使用</span></h2>`;
+  <section class="card"><h2><span class="ttl"><span class="step">3</span>お題</span><span class="cnt" id="onCnt">${on}問を使用</span></h2>`;
   CATS.forEach((c,ci)=>{
-    h+=`<div class="cat">${c}<span><button data-act="catAll" data-c="${ci}" data-v="1">全部オン</button><button data-act="catAll" data-c="${ci}" data-v="0">全部オフ</button></span></div>`;
-    S.topics.filter(t=>t.cat===ci).forEach(t=>{
+    const ts=S.topics.filter(t=>t.cat===ci),cn=ts.filter(t=>t.on).length;
+    h+=`<details class="cd" data-c="${ci}" ${S.openCats&&S.openCats[ci]?'open':''}><summary><b>${c}</b><span class="cn" data-c="${ci}">${cn} / ${ts.length}問</span></summary><div class="cdbtn"><button data-act="catAll" data-c="${ci}" data-v="1">全部オン</button><button data-act="catAll" data-c="${ci}" data-v="0">全部オフ</button></div>`;
+    ts.forEach(t=>{
       h+=`<label class="trow"><input type="checkbox" data-topic="${t.id}" ${t.on?'checked':''}><span>${esc(t.text)}</span>${t.x?'<em>追加</em>':''}${t.custom?`<button class="x" data-act="delTopic" data-id="${t.id}" aria-label="削除">×</button>`:''}</label>`});
+    h+='</details>';
   });
   h+=`<div class="cat">お題を足す</div><div class="row"><input type="text" id="topIn" placeholder="例: 一番方向音痴そうな人" maxlength="40" autocomplete="off"></div>
   <div class="row" style="margin-top:8px"><select id="topCat" aria-label="カテゴリ">${CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select><button class="btn sm" data-act="addTopic">追加</button></div>
@@ -2640,7 +2687,7 @@ function rRoom(){
   <button class="btn gold big" data-act="copyUrl">リンクをコピー(LINE用)</button>
   <p class="hint">スマホのカメラでQRを読み取るか、リンクを開いて、自分の名前を選んでもらいます。</p></section>
   <section class="card"><h2>参加状況</h2>
-  ${S.names.map((n,i)=>{const cl=o.claimed[n];return `<div class="nm"><b>${esc(n)}</b><span class="st ${cl?'in':''}">${cl?(cl==='HOST'?'幹事(この端末)':'参加済み'):'未参加'}</span>${cl&&cl!=='HOST'?`<button data-act="unclaim" data-i="${i}">解除</button>`:''}</div>`}).join('')}
+  ${S.names.map((n,i)=>{const cl=o.claimed[n];return `<div class="nm">${av(n,32)}<b>${esc(n)}</b><span class="st ${cl?'in':''}">${cl?(cl==='HOST'?'幹事(この端末)':'参加済み'):'未参加'}</span>${cl&&cl!=='HOST'?`<button data-act="unclaim" data-i="${i}">解除</button>`:''}</div>`}).join('')}
   <div class="row" style="margin-top:12px"><select id="hostName" aria-label="幹事の名前"><option value="">幹事の名前を選ぶ(この端末で投票する場合)</option>${S.names.map(n=>`<option value="${esc(n)}" ${o.hostName===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
   <p class="hint">「解除」は、別の人が間違って選んだときに、その名前を空けるために使います。</p></section>
   <button class="btn ghost" data-act="resetRoom" style="width:100%;margin-bottom:12px">${S.confirmRoom?'本当に作り直す?(今のQRは使えなくなります)':'ルームを作り直す'}</button>
@@ -2683,7 +2730,7 @@ function rPoint(){
   const c=S.cur;
   app.innerHTML=`<div class="qhead"><b>指さし集計</b><span id="tot">合計 ${total()}票</span></div>${topicCard()}
   <button class="btn gold big" data-act="count" style="margin-bottom:14px">せーの!(3秒カウント)</button>
-  <div class="grid">${S.names.map((n,i)=>`<div class="tile" data-act="inc" data-i="${i}" role="button" tabindex="0"><span class="tn">${esc(n)}</span><span class="tc">${c.tally[n]||0}</span><button class="minus" data-act="dec" data-i="${i}" aria-label="${esc(n)}の票を1つ減らす">−</button></div>`).join('')}</div>
+  <div class="grid">${S.names.map((n,i)=>`<div class="tile" data-act="inc" data-i="${i}" role="button" tabindex="0"><span class="tn">${av(n,28)}<span>${esc(n)}</span></span><span class="tc">${c.tally[n]||0}</span><button class="minus" data-act="dec" data-i="${i}" aria-label="${esc(n)}の票を1つ減らす">−</button></div>`).join('')}</div>
   <p class="total">指された人のカードをタップすると1票ずつ増えます</p>
   <div class="bar"><div><button class="btn red big" data-act="result" ${total()?'':'disabled'} id="resBtn">結果発表</button></div></div>`;
 }
@@ -2710,7 +2757,7 @@ function rSecret(){
   }else{
     const others=S.names.filter(n=>n!==v);
     h+=`${topicCard()}<p style="text-align:center;font-weight:900;margin:0 0 12px">${esc(v)}さん、誰に入れる?</p>
-    <div class="grid">${others.map((n,i)=>`<button class="choice ${c.choice===n?'sel':''}" data-act="choose" data-i="${i}">${esc(n)}</button>`).join('')}</div>
+    <div class="grid">${others.map((n,i)=>`<button class="choice ${c.choice===n?'sel':''}" data-act="choose" data-i="${i}">${av(n,34)}<span>${esc(n)}</span></button>`).join('')}</div>
     <div class="bar"><div><button class="btn red big" data-act="decide" ${c.choice?'':'disabled'}>この人に決定</button></div></div>`;
   }
   app.innerHTML=h;
@@ -2719,7 +2766,7 @@ function rSecret(){
 /* ---------- online voting (host panel) ---------- */
 function ovListHTML(){
   const q=S.cur.q;
-  return claimedNames().map(n=>{const v=votes[n]&&votes[n].q===q;return `<span class="chip ${v?'in':'out'}">${esc(n)} ${v?'✓':'…'}</span>`}).join('')||'<span class="hint">まだ誰も参加していません</span>';
+  return claimedNames().map(n=>{const v=votes[n]&&votes[n].q===q;return `<span class="chip ${v?'in':'out'}">${av(n,26)}${esc(n)} ${v?'✓':'…'}</span>`}).join('')||'<span class="hint">まだ誰も参加していません</span>';
 }
 function rOvote(){
   const c=S.cur,o=S.online,hn=o.hostName,cn=claimedNames().length;
@@ -2730,7 +2777,7 @@ function rOvote(){
   <p class="hint">未参加の人: ${esc(S.names.filter(n=>!o.claimed[n]).join('、')||'なし')}</p></section>`;
   if(mine){
     c.hsel=c.hsel||mv;
-    h+=`<section class="card" id="hostvote"><h2>幹事(${esc(hn)})の投票</h2><div class="grid">${S.names.filter(n=>n!==hn).map((n,i)=>`<button class="choice ${c.hsel===n?'sel':''}" data-act="hchoose" data-i="${i}">${esc(n)}</button>`).join('')}</div>
+    h+=`<section class="card" id="hostvote"><h2>幹事(${esc(hn)})の投票</h2><div class="grid">${S.names.filter(n=>n!==hn).map((n,i)=>`<button class="choice ${c.hsel===n?'sel':''}" data-act="hchoose" data-i="${i}">${av(n,34)}<span>${esc(n)}</span></button>`).join('')}</div>
     <button class="btn gold big" style="margin-top:12px" data-act="hdecide" id="hdec">${mv?'投票を変更':'この人に投票'}</button>
     <p class="hint" id="hmsg">${mv?esc(mv)+'さんに投票ずみ':''}</p></section>`;
   }
@@ -2769,13 +2816,14 @@ function showWin(){
   const pen=esc(S.penalty);
   if(c.losers){
     const names=c.losers.map(esc).join('・');
-    w.innerHTML=`<div class="win"><div class="k">${top.length>1&&c.losers.length===1?'決選の結果':'栄えある第1位'}</div><div class="n">${names}</div><div class="p">${top[0].c}票獲得!<br>${pen}</div></div>
+    w.innerHTML=`<div class="win">${c.losers.length===1?av(c.losers[0],76):''}<div class="k">${top.length>1&&c.losers.length===1?'決選の結果':'栄えある第1位'}</div><div class="n">${names}</div><div class="p">${top[0].c}票獲得!<br>${pen}</div></div>
     <div class="stack"><button class="btn gold big" data-act="next">次のお題へ</button></div>`;
   }else{
     const names=top.map(r=>esc(r.n)).join('・');
     w.innerHTML=`<div class="win"><div class="k">同票1位!</div><div class="n">${names}</div><div class="p">${top[0].c}票で並びました。どうやって決める?</div>
     <div class="btns"><button class="btn" data-act="tieRoulette">ルーレットで1人に決める</button><button class="btn ghost" data-act="tieAll">全員で飲む</button></div></div>`;
   }
+  if(c.losers&&!c._cf){c._cf=1;confetti()}
   pubSoon();
 }
 function tieRoulette(){
@@ -2806,7 +2854,7 @@ function summary(){
 function rBoard(){
   const st=stats(),has=S.rounds.length>0;
   let h=`<div class="qhead"><b>途中経過</b><span>${S.rounds.length}問終了</span></div>`;
-  h+=`<section class="card"><h2>本日の被弾ランキング</h2>${has?st.map(o=>`<div class="srow"><span class="rank">${o.rank}<small>位</small></span><span class="who"><b>${esc(o.n)}</b><div class="stat">総得票 ${o.v}票</div></span><span class="dr">${o.d}<small style="font-family:var(--f-body);font-size:11px;color:var(--mute)">回</small></span></div>`).join(''):'<p class="hint">まだ結果がありません。1問終えるとここに出ます。</p>'}</section>`;
+  h+=`<section class="card"><h2>本日の被弾ランキング</h2>${has?st.map(o=>`<div class="srow"><span class="rank">${o.rank}<small>位</small></span><span class="who"><b>${av(o.n,32)}<span>${esc(o.n)}</span></b><div class="stat">総得票 ${o.v}票</div></span><span class="dr">${o.d}<small style="font-family:var(--f-body);font-size:11px;color:var(--mute)">回</small></span></div>`).join(''):'<p class="hint">まだ結果がありません。1問終えるとここに出ます。</p>'}</section>`;
   if(has)h+=`<section class="card"><h2>各お題の1位</h2>${S.rounds.map((r,i)=>`<div class="hist"><small>第${i+1}問 ${esc(r.topic)}</small><b>${r.losers.map(esc).join('・')}</b>(${r.top}票)</div>`).join('')}</section>`;
   h+=`<div class="stack"><button class="btn gold big" data-act="copy">結果をコピー(グループLINE用)</button>
   <button class="btn ghost" data-act="resetAsk">${S.confirmReset?'本当に結果を消す?もう一度押すと消えます':'結果とお題の使用済みをリセット'}</button></div><div id="copyOut"></div>
@@ -2877,6 +2925,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.topic){const o=topicOf(t.dataset.topic);o.on=t.checked;save();
     const n=S.topics.filter(x=>x.on).length;$('#onCnt').textContent=n+'問を使用';
+    CATS.forEach((c,ci)=>{const ts=S.topics.filter(x=>x.cat===ci),el=document.querySelector('.cn[data-c="'+ci+'"]');if(el)el.textContent=ts.filter(x=>x.on).length+' / '+ts.length+'問'});
     document.querySelectorAll('.bar .btn[data-act="start"],.bar .btn[data-act="room"]').forEach(b=>{b.disabled=!(S.names.length>=3&&n>0)})}
   if(t.id==='hostName'&&S.online){const o=S.online;
     if(o.hostName&&o.claimed[o.hostName]==='HOST')delete o.claimed[o.hostName];
@@ -2884,6 +2933,7 @@ document.addEventListener('change',e=>{
     if(v){if(o.claimed[v]&&o.claimed[v]!=='HOST'){toast('その名前は参加者が選択済みです');o.hostName=''}else o.claimed[v]='HOST'}
     save();render()}
 });
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('cd')){S.openCats=S.openCats||{};S.openCats[d.dataset.c]=d.open}},true);
 document.addEventListener('input',e=>{if(e.target.id==='penIn'){S.penalty=e.target.value||PEN;save()}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='nameIn'){e.preventDefault();$('[data-act="addName"]').click()}
@@ -2930,16 +2980,16 @@ function participant(){
     if(ph==='board'&&st.bd){
       const rows=st.bd.map(r=>({n:r[0],d:r[1],v:r[2]}));
       rows.forEach(o=>o.rank=1+rows.filter(p=>p.d>o.d||(p.d===o.d&&p.v>o.v)).length);
-      app.innerHTML=`<div class="qhead"><b>途中経過</b><span>${esc(P.name)}</span></div><section class="card"><h2>本日の被弾ランキング</h2>${rows.map(o=>`<div class="srow"><span class="rank">${o.rank}<small>位</small></span><span class="who"><b>${esc(o.n)}</b><div class="stat">総得票 ${o.v}票</div></span><span class="dr">${o.d}<small style="font-family:var(--f-body);font-size:11px;color:var(--mute)">回</small></span></div>`).join('')}</section>`;return}
+      app.innerHTML=`<div class="qhead"><b>途中経過</b><span>${esc(P.name)}</span></div><section class="card"><h2>本日の被弾ランキング</h2>${rows.map(o=>`<div class="srow"><span class="rank">${o.rank}<small>位</small></span><span class="who"><b>${av(o.n,32)}<span>${esc(o.n)}</span></b><div class="stat">総得票 ${o.v}票</div></span><span class="dr">${o.d}<small style="font-family:var(--f-body);font-size:11px;color:var(--mute)">回</small></span></div>`).join('')}</section>`;return}
     if(!mine){
-      app.innerHTML=`<section class="card"><h2>あなたは誰?</h2><div class="grid">${st.names.map((n,i)=>{const o=cl[n]&&cl[n]!==P.id;return `<button class="choice" data-act="pname" data-i="${i}" ${o?'disabled':''}>${esc(n)}${o?'<br><small>選択済み</small>':''}</button>`}).join('')}</div><p class="hint">自分の名前を1つ選んでください。</p></section>`;return}
+      app.innerHTML=`<section class="card"><h2>あなたは誰?</h2><div class="grid">${st.names.map((n,i)=>{const o=cl[n]&&cl[n]!==P.id;return `<button class="choice" data-act="pname" data-i="${i}" ${o?'disabled':''}>${av(n,34)}<span>${esc(n)}${o?'<br><small>選択済み</small>':''}</span></button>`}).join('')}</div><p class="hint">自分の名前を1つ選んでください。</p></section>`;return}
     const head=`<div class="qhead"><b>第${st.round}問</b><span>${esc(P.name)}</span></div>`;
     if(ph==='vote'){
       const done=P.voted&&P.voted.q===st.q;
       if(P.selQ!==st.q){P.sel=done?P.voted.to:null;P.selQ=st.q}
       const others=st.names.filter(n=>n!==P.name);
       app.innerHTML=`${head}${tcard(st.tp)}<p style="text-align:center;font-weight:900;margin:0 0 12px">誰に入れる?</p>
-      <div class="grid">${others.map((n,i)=>`<button class="choice ${P.sel===n?'sel':''}" data-act="pchoose" data-i="${i}">${esc(n)}</button>`).join('')}</div>
+      <div class="grid">${others.map((n,i)=>`<button class="choice ${P.sel===n?'sel':''}" data-act="pchoose" data-i="${i}">${av(n,34)}<span>${esc(n)}</span></button>`).join('')}</div>
       <p class="hint" id="pmsg" style="text-align:center">${done?esc(P.voted.to)+'さんに投票しました。変更するときは選び直してください。':''}</p>
       <div class="bar"><div><button class="btn red big" id="pdec" data-act="pvote" ${P.sel&&!(done&&P.voted.to===P.sel)?'':'disabled'}>${done?(P.voted.to===P.sel?'投票ずみ':'投票を変更'):'この人に決定'}</button></div></div>`;return}
     if(ph==='topic'){
@@ -2950,8 +3000,8 @@ function participant(){
     const st=P.st;if(!st||st.ph!=='reveal'||!st.rs||!RV||!RV.fin)return;
     const w=$('#win');if(!w)return;
     const top=RV.rows.filter(r=>r.rank===1),lo=st.rs.lo;
-    if(lo){const me=lo.includes(P.name);
-      w.innerHTML=`<div class="win"><div class="k">${me?'あなたの番です!':'栄えある第1位'}</div><div class="n">${lo.map(esc).join('・')}</div><div class="p">${top[0].c}票獲得!<br>${esc(st.pen||'')}</div></div>`}
+    if(lo){const me=lo.includes(P.name);if(P.cfKey!==P.rvKey){P.cfKey=P.rvKey;confetti()}
+      w.innerHTML=`<div class="win">${lo.length===1?av(lo[0],76):''}<div class="k">${me?'あなたの番です!':'栄えある第1位'}</div><div class="n">${lo.map(esc).join('・')}</div><div class="p">${top[0].c}票獲得!<br>${esc(st.pen||'')}</div></div>`}
     else w.innerHTML=`<div class="win"><div class="k">${top.length>1?'同票1位!':'判定中'}</div><div class="n">${top.map(r=>esc(r.n)).join('・')}</div><div class="p">${top.length>1?'幹事が決めています…':'少々お待ちください…'}</div></div>`;
   }
   document.addEventListener('click',async e=>{
